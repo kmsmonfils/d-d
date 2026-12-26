@@ -24,7 +24,7 @@ If a test wouldn't catch a class of regression we care about, we don't write it.
 
 ## Suite map
 
-| Suite | Package | Kind | Runner | Workflow | Docker? |
+| Suite | Package | Kind | Runner | Workflow | Podman? |
 |-------|---------|------|--------|----------|---------|
 | client | `client/` | component / unit (jsdom) | vitest | `client.yml` | no |
 | server-unit | `server/` | unit (hermetic) | vitest | `server-unit.yml` | no |
@@ -47,7 +47,7 @@ fails there if the win32 prebuilt is missing).
 (pgvector) via testcontainers, builds the Fastify app, migrates + seeds, and
 drives routes end-to-end: reviews + run lifecycle (incl. grounding), agents CRUD,
 repo-intel symbol clamping, pulls comments, settings models. They self-skip when
-Docker is unavailable.
+Podman is unavailable.
 
 **reviewer-core** — the pure engine: `toReview` selection, prompt construction,
 and a `run` with a stubbed model → grounded findings. No DB / GitHub / FS.
@@ -64,8 +64,8 @@ cd client        && pnpm test           # + pnpm typecheck
 cd reviewer-core && npm test
 
 # server — the unit/integration split (see note below)
-cd server && pnpm exec vitest run --exclude '**/*.it.test.ts'   # unit, no Docker
-cd server && pnpm exec vitest run .it.test                      # integration, needs Docker
+cd server && pnpm exec vitest run --exclude '**/*.it.test.ts'   # unit, no Podman
+cd server && pnpm exec vitest run .it.test                      # integration, needs Podman
 cd server && pnpm test                                          # both
 
 # browser e2e (needs the full stack + agent-browser CLI)

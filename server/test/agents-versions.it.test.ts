@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { startPg, dockerAvailable, type PgFixture } from './helpers/pg.js';
+import { startPg, podmanAvailable, type PgFixture } from './helpers/pg.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/platform/config.js';
 import { seed } from '../src/db/seed.js';
@@ -10,12 +10,12 @@ import { AgentsService } from '../src/modules/agents/service.js';
 import { AgentsRepository } from '../src/modules/agents/repository.js';
 import type { Container } from '../src/platform/container.js';
 
-const hasDocker = await dockerAvailable();
-const d = hasDocker ? describe : describe.skip;
+const hasPodman = await podmanAvailable();
+const d = hasPodman ? describe : describe.skip;
 
-if (!hasDocker) {
+if (!hasPodman) {
   // eslint-disable-next-line no-console
-  console.warn('[agents-versions] Docker not available — skipping integration tests.');
+  console.warn('[agents-versions] Podman not available — skipping integration tests.');
 }
 
 /**

@@ -2,11 +2,12 @@
 #
 # Each spins up a real Postgres (pgvector) via testcontainers, builds the
 # Fastify app, migrates + seeds, and exercises the routes end-to-end against
-# the DB. Docker is present on ubuntu-latest, so testcontainers can pull the
-# image; the tests also self-skip (`dockerAvailable()`) if Docker is somehow
-# absent, so this job degrades to a no-op rather than a hard failure.
+# the DB. Podman is preinstalled on ubuntu-latest; testcontainers reaches it via
+# Podman's Docker-compatible API socket (started below). The tests also
+# self-skip (`podmanAvailable()`) if Podman is somehow absent, so this job
+# degrades to a no-op rather than a hard failure.
 #
-# Linux only — testcontainers needs a Linux Docker daemon (Windows runners
+# Linux only — testcontainers needs a Linux container runtime (Windows runners
 # don't provide one).
 name: server integration
 
@@ -56,6 +57,12 @@ jobs:
       - name: Install reviewer-core deps
         working-directory: reviewer-core
         run: npm ci
+
+      # Rootless Podman API socket for testcontainers (helpers/pg.ts points
+      # DOCKER_HOST at it and disables Ryuk).
+      - name: Start Podman API socket
+        working-directory: .
+        run: systemctl --user start podman.socket
 
       # Inlined rather than `pnpm test:integration`: server/package.json is
       # skip-worktree, so we don't rely on the committed file carrying the split

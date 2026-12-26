@@ -2,11 +2,11 @@
  * Inline PR review comments (Files changed tab) — GET/POST /pulls/:id/comments.
  * These proxy live to GitHub, so we drive them through a MockGitHubClient and
  * assert the route resolves the PR, reflects existing comments, and pins new
- * comments to the PR's head sha. Gated on Docker (needs Postgres to resolve the
+ * comments to the PR's head sha. Gated on Podman (needs Postgres to resolve the
  * PR + repo rows), matching the other integration tests.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { startPg, dockerAvailable, type PgFixture } from './helpers/pg.js';
+import { startPg, podmanAvailable, type PgFixture } from './helpers/pg.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/platform/config.js';
 import { seed } from '../src/db/seed.js';
@@ -14,8 +14,8 @@ import { MockGitHubClient } from '../src/adapters/mocks.js';
 import * as t from '../src/db/schema.js';
 import type { PrReviewComment } from '@devdigest/shared';
 
-const hasDocker = await dockerAvailable();
-const d = hasDocker ? describe : describe.skip;
+const hasPodman = await podmanAvailable();
+const d = hasPodman ? describe : describe.skip;
 
 const config = () => loadConfig({ ...process.env, NODE_ENV: 'test' } as NodeJS.ProcessEnv);
 

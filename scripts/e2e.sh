@@ -46,7 +46,7 @@ log()  { printf '\033[1;36m▸ %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m! %s\033[0m\n' "$*"; }
 
 # --- prerequisites -----------------------------------------------------------
-command -v docker >/dev/null || { echo "docker not found"; exit 1; }
+command -v podman >/dev/null || { echo "podman not found"; exit 1; }
 command -v pnpm   >/dev/null || { echo "pnpm not found (npm i -g pnpm)"; exit 1; }
 command -v agent-browser >/dev/null || \
   warn "agent-browser not found — install once: npm i -g agent-browser && agent-browser install"
@@ -76,15 +76,15 @@ cleanup() {
     pids="$(lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null || true)"
     [ -n "$pids" ] && kill $pids 2>/dev/null || true
   done
-  docker rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true
+  podman rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true
   exit "$code"
 }
 trap cleanup EXIT INT TERM
 
 # --- fresh isolated Postgres (ephemeral: --rm, no named volume) --------------
 log "starting isolated Postgres '$PG_CONTAINER' on :$PG_PORT (ephemeral)"
-docker rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true
-docker run -d --rm --name "$PG_CONTAINER" \
+podman rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true
+podman run -d --rm --name "$PG_CONTAINER" \
   -e POSTGRES_USER="$PG_USER" \
   -e POSTGRES_PASSWORD="$PG_PASS" \
   -e POSTGRES_DB="$PG_DB" \
@@ -96,7 +96,7 @@ docker run -d --rm --name "$PG_CONTAINER" \
 log "waiting for Postgres to be healthy"
 status="starting"
 for _ in $(seq 1 60); do
-  status="$(docker inspect -f '{{.State.Health.Status}}' "$PG_CONTAINER" 2>/dev/null || echo "starting")"
+  status="$(podman inspect -f '{{.State.Health.Status}}' "$PG_CONTAINER" 2>/dev/null || echo "starting")"
   [ "$status" = "healthy" ] && break
   sleep 1
 done

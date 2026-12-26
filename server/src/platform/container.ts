@@ -18,6 +18,7 @@ import { SimpleGitClient } from '../adapters/git/simple-git.js';
 import { RipgrepCodeIndex } from '../adapters/codeindex/ripgrep.js';
 import { OpenAIProvider } from '../adapters/llm/openai.js';
 import { AnthropicProvider } from '../adapters/llm/anthropic.js';
+import { ClaudeCliProvider } from '../adapters/llm/claude-cli.js';
 import { OpenAIEmbedder } from '../adapters/embedder/openai.js';
 import { OpenRouterProvider } from '@devdigest/reviewer-core';
 import { estimateCost } from '../adapters/llm/pricing.js';
@@ -210,6 +211,7 @@ export class Container {
       });
     }
     const key = keyOverride ?? (await this.secrets.get('ANTHROPIC_API_KEY'));
+    if (!key && this.config.anthropicUseClaudeCli) return new ClaudeCliProvider();
     if (!key) throw new ConfigError('ANTHROPIC_API_KEY is not configured');
     return new AnthropicProvider(key);
   }

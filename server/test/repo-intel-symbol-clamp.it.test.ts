@@ -8,14 +8,14 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { startPg, dockerAvailable, type PgFixture } from './helpers/pg.js';
+import { startPg, podmanAvailable, type PgFixture } from './helpers/pg.js';
 import { seed } from '../src/db/seed.js';
 import * as t from '../src/db/schema.js';
 import { RepoIntelRepository } from '../src/modules/repo-intel/repository.js';
 import { MAX_INDEXED_NAME_LEN } from '../src/db/schema/context.js';
 
-const hasDocker = await dockerAvailable();
-const d = hasDocker ? describe : describe.skip;
+const hasPodman = await podmanAvailable();
+const d = hasPodman ? describe : describe.skip;
 
 d('symbols/references: oversized indexed names are clamped, never crash the insert', () => {
   let pg: PgFixture;

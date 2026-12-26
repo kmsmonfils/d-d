@@ -1,6 +1,6 @@
 # Web end-to-end suite — the real stack + deterministic agent-browser flows.
 #
-# Boots exactly what scripts/dev.sh boots: Postgres (pgvector) in Docker, the
+# Boots exactly what scripts/dev.sh boots: Postgres (pgvector) in Podman, the
 # Fastify API on :3001 (migrated + seeded), and the Next.js app on :3000 built
 # against that API. Then runs the e2e/ specs through the agent-browser CLI.
 #
@@ -51,16 +51,20 @@ jobs:
           node-version: 22
 
       # --- Postgres (pgvector) via the repo's compose file ---
+      # `podman compose` delegates to a compose provider (docker-compose on the
+      # runner) that talks to Podman's API socket, so start the rootless socket.
+      # `podman healthcheck run` executes the check on demand rather than
+      # relying on systemd timers, which rootless runners may not have.
       - name: Start Postgres
         run: |
-          docker compose up -d
+          systemctl --user start podman.socket
+          podman compose up -d
           echo "waiting for Postgres health…"
           for i in $(seq 1 30); do
-            status=$(docker inspect -f '{{.State.Health.Status}}' devdigest-postgres 2>/dev/null || echo starting)
-            [ "$status" = "healthy" ] && { echo "postgres healthy"; break; }
+            podman healthcheck run devdigest-postgres >/dev/null 2>&1 && { echo "postgres healthy"; break; }
             sleep 2
           done
-          [ "$(docker inspect -f '{{.State.Health.Status}}' devdigest-postgres)" = "healthy" ]
+          podman healthcheck run devdigest-postgres
 
       # --- API: install, migrate, seed, then start in the background ---
       - name: Install + migrate + seed (server)

@@ -10,7 +10,7 @@ import { MAX_SIGNATURE_CHARS } from '../src/modules/repo-intel/constants.js';
 /**
  * T1.2 — unit tests for the @ast-grep/napi adapter.
  *
- * Pure (in-memory parse, no DB / Docker / network). The fixtures cover the
+ * Pure (in-memory parse, no DB / Podman / network). The fixtures cover the
  * shapes blast-radius + phantom-gate care about: exported decls with usable
  * signatures, call/new/JSX references with correct line numbers, and
  * import-binding extraction (T1.3's "declared-or-imported" set).

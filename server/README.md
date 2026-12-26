@@ -138,11 +138,11 @@ The suite splits by filename — `*.it.test.ts` is DB-backed, everything else is
 hermetic:
 
 - **unit** — `pnpm exec vitest run --exclude '**/*.it.test.ts'` — the DB-free
-  files. Adapters mocked; no Docker.
+  files. Adapters mocked; no Podman.
 - **integration** — `pnpm exec vitest run .it.test` — the `*.it.test.ts` files.
   Each starts a real Postgres via testcontainers (`test/helpers/pg.ts`), builds
   the app, migrates + seeds, and exercises routes end-to-end. They self-skip when
-  Docker is absent.
+  Podman is absent.
 - `pnpm test` runs both.
 
 A DB-backed test (one that imports `test/helpers/pg.ts`) **must** use the

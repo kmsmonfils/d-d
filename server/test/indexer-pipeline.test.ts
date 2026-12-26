@@ -13,7 +13,7 @@
  *       * normal slice              → delete + reparse + upsert
  *       * over-threshold diff       → delegates to full
  *
- * Full-DB persistence is covered by integration.test.ts (Docker-gated).
+ * Full-DB persistence is covered by integration.test.ts (Podman-gated).
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';

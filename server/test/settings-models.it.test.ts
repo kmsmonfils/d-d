@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { startPg, dockerAvailable, type PgFixture } from './helpers/pg.js';
+import { startPg, podmanAvailable, type PgFixture } from './helpers/pg.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/platform/config.js';
 import { seed } from '../src/db/seed.js';
@@ -10,8 +10,8 @@ import {
   getFeatureModelOverride,
 } from '../src/modules/settings/feature-models.js';
 
-const hasDocker = await dockerAvailable();
-const d = hasDocker ? describe : describe.skip;
+const hasPodman = await podmanAvailable();
+const d = hasPodman ? describe : describe.skip;
 const config = () => loadConfig({ ...process.env, NODE_ENV: 'test' } as NodeJS.ProcessEnv);
 
 d('Settings: feature models + secrets status (Testcontainers pg)', () => {

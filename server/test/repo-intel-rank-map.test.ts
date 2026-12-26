@@ -1,6 +1,6 @@
 /**
  * T3 — pure-logic unit tests for the rank + repo-map pipeline steps and the
- * tokenizer fallback. No DB, no clone, no Docker: these pin the algorithms
+ * tokenizer fallback. No DB, no clone, no Podman: these pin the algorithms
  * (PageRank direction, percentile ties, token-budget binary search, dedup).
  */
 import { describe, it, expect } from 'vitest';

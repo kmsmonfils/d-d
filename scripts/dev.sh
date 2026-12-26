@@ -2,7 +2,7 @@
 #
 # DevDigest local bootstrap — bring the whole stack up from zero.
 #
-#   ./scripts/dev.sh              # full: docker → migrate → seed → server + client
+#   ./scripts/dev.sh              # full: podman → migrate → seed → server + client
 #   ./scripts/dev.sh --no-seed    # skip the demo seed
 #   ./scripts/dev.sh --no-client  # run only Postgres + API (no Next.js)
 #   ./scripts/dev.sh --db-only    # just Postgres + migrate + seed, then exit
@@ -34,7 +34,7 @@ log()  { printf '\033[1;36m▸ %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m! %s\033[0m\n' "$*"; }
 
 # --- prerequisites -----------------------------------------------------------
-command -v docker >/dev/null || { echo "docker not found"; exit 1; }
+command -v podman >/dev/null || { echo "podman not found"; exit 1; }
 command -v pnpm   >/dev/null || { echo "pnpm not found (npm i -g pnpm)"; exit 1; }
 
 # --- env files ---------------------------------------------------------------
@@ -50,16 +50,16 @@ done
 # already running (possibly under another compose project) we reuse it instead
 # of failing on a name conflict. If it exists but is stopped, start it; else
 # create it via compose.
-state="$(docker inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null || echo "missing")"
+state="$(podman inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null || echo "missing")"
 case "$state" in
   running) log "Postgres container already running — reusing it" ;;
-  exited|created) log "starting existing Postgres container"; docker start "$CONTAINER" >/dev/null ;;
-  *)       log "starting Postgres (docker compose up -d)"; docker compose up -d ;;
+  exited|created) log "starting existing Postgres container"; podman start "$CONTAINER" >/dev/null ;;
+  *)       log "starting Postgres (podman compose up -d)"; podman compose up -d ;;
 esac
 
 log "waiting for Postgres to be healthy"
 for _ in $(seq 1 60); do
-  status="$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo "starting")"
+  status="$(podman inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo "starting")"
   [ "$status" = "healthy" ] && break
   sleep 1
 done
@@ -96,7 +96,7 @@ fi
 # --- dev servers -------------------------------------------------------------
 SERVER_PID=""
 cleanup() {
-  log "shutting down dev servers (Postgres stays up; stop it with: docker compose down)"
+  log "shutting down dev servers (Postgres stays up; stop it with: podman compose down)"
   [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM

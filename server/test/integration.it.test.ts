@@ -1,20 +1,20 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { eq } from 'drizzle-orm';
-import { startPg, dockerAvailable, type PgFixture } from './helpers/pg.js';
+import { startPg, podmanAvailable, type PgFixture } from './helpers/pg.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/platform/config.js';
 import { seed } from '../src/db/seed.js';
 import * as t from '../src/db/schema.js';
 import { MockGitClient, MockGitHubClient } from '../src/adapters/mocks.js';
 
-const hasDocker = await dockerAvailable();
-const d = hasDocker ? describe : describe.skip;
+const hasPodman = await podmanAvailable();
+const d = hasPodman ? describe : describe.skip;
 
-if (!hasDocker) {
+if (!hasPodman) {
   // eslint-disable-next-line no-console
   console.warn(
-    '[integration] Docker not available — skipping Testcontainers integration tests.',
+    '[integration] Podman not available — skipping Testcontainers integration tests.',
   );
 }
 

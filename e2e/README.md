@@ -43,7 +43,7 @@ Flows target **read-only seeded data** (the demo repo `acme/payments-api`, PR
 > **Use the hermetic runner below** — it spins up its own isolated, freshly-seeded
 > stack and leaves your dev DB untouched.
 >
-> ⚠️ **Never `docker compose down -v` to "reset" your dev DB** — `-v` deletes the
+> ⚠️ **Never `podman compose down -v` to "reset" your dev DB** — `-v` deletes the
 > `devdigest_pgdata` volume along with every real repo and review you've imported.
 
 ## Run locally

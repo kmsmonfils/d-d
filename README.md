@@ -20,7 +20,7 @@ aliases, not published modules):
 `repo-intel` (the codebase indexer that powers the **Indexed** badge and feeds
 project context into reviews) lives inside the server at
 [`server/src/modules/repo-intel`](server/src/modules/repo-intel). Only
-**Postgres** runs in Docker; the API and web app run on the host via `pnpm dev`.
+**Postgres** runs in Podman; the API and web app run on the host via `pnpm dev`.
 
 ## Architecture
 
@@ -65,7 +65,7 @@ Each package has its own README with deeper diagrams:
 
 ## What works on day 1
 
-- **Local launch** — one command brings up Postgres (Docker) + API + web.
+- **Local launch** — one command brings up Postgres (Podman) + API + web.
 - **Settings** — store your LLM API key (OpenAI / Anthropic) and GitHub token.
 - **Add repository** — paste a repo URL; the server clones and indexes it.
 - **Import pull requests** — pull open PRs and their diff, commits, body, and linked issue.
@@ -90,7 +90,7 @@ These are intentionally **not** in the starter — each milestone adds one back:
 
 ## Prerequisites
 
-- **Node** ≥ 22 · **pnpm** ≥ 10 (`npm i -g pnpm`) · **Docker** (for Postgres)
+- **Node** ≥ 22 · **pnpm** ≥ 10 (`npm i -g pnpm`) · **Podman** (for Postgres) with a compose provider (`docker-compose` or `podman-compose`); on macOS/Windows run `podman machine init && podman machine start` once
 
 ## Quick start (from zero)
 
@@ -99,14 +99,14 @@ These are intentionally **not** in the starter — each milestone adds one back:
 ```
 
 This script:
-1. starts Postgres (`docker compose up -d`) and waits until it's healthy,
+1. starts Postgres (`podman compose up -d`) and waits until it's healthy,
 2. creates `server/.env` and `client/.env` from `.env.example` if missing,
 3. installs deps in `server/` and `client/` (only when `node_modules` is absent),
 4. applies DB migrations and seeds demo data,
 5. launches the API (`:3001`) and the web app (`:3000`).
 
 Open **http://localhost:3000**. Press **Ctrl-C** to stop the dev servers —
-Postgres keeps running (`docker compose down` to stop it).
+Postgres keeps running (`podman compose down` to stop it).
 
 Flags: `--no-seed` · `--no-client` · `--db-only` · `--help`.
 
@@ -116,7 +116,7 @@ Flags: `--no-seed` · `--no-client` · `--db-only` · `--help`.
 ## Manual steps (what the script does)
 
 ```sh
-docker compose up -d                                   # Postgres + pgvector
+podman compose up -d                                   # Postgres + pgvector
 
 cd server && pnpm install
 pnpm db:migrate          # apply migrations (NOT run automatically on boot)
@@ -137,7 +137,7 @@ cd ../client && pnpm install && pnpm dev               # web on :3000
 One test suite per package, each gated by its own GitHub Actions workflow with a
 path filter — full strategy in **[`TESTING.md`](TESTING.md)**.
 
-| Suite | Workflow | Needs Docker |
+| Suite | Workflow | Needs Podman |
 |-------|----------|--------------|
 | client (vitest + jsdom) | `client.yml` | no |
 | server unit (hermetic) | `server-unit.yml` | no |
@@ -156,8 +156,8 @@ Postgres); everything else is hermetic. The browser e2e flows live in
 - **Port 5432 already in use** — another Postgres is running. Stop it, or change the
   host port in `docker-compose.yml`.
 - **`vector` type errors** — the pgvector extension is enabled by migration `0000`;
-  make sure migrations ran against the Dockerized DB, not a different one.
-- **Reset everything** — `docker compose down -v` drops the volume, then re-run
+  make sure migrations ran against the Podman-hosted DB, not a different one.
+- **Reset everything** — `podman compose down -v` drops the volume, then re-run
   `./scripts/dev.sh`.
 
 ## License

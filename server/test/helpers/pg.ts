@@ -5,10 +5,10 @@ import { runMigrations } from '../../src/db/migrate.js';
 /**
  * Testcontainers helper: spin a Postgres + pgvector container, run migrations,
  * return a Drizzle client. Uses the same `pgvector/pgvector:pg16` image as
- * docker-compose so the `vector` extension is available.
+ * the compose file so the `vector` extension is available.
  *
- * Integration tests gate on `dockerAvailable()` and skip cleanly when Docker is
- * not reachable (CI/sandbox without a Docker daemon).
+ * Integration tests gate on `podmanAvailable()` and skip cleanly when Podman is
+ * not reachable (CI/sandbox without a Podman service).
  */
 export interface PgFixture {
   container: StartedPostgreSqlContainer;
@@ -17,19 +17,43 @@ export interface PgFixture {
   stop: () => Promise<void>;
 }
 
-let dockerCache: boolean | undefined;
+let podmanCache: boolean | undefined;
 
-/** Cheap check: can we reach a Docker daemon? */
-export async function dockerAvailable(): Promise<boolean> {
-  if (dockerCache !== undefined) return dockerCache;
+/**
+ * Testcontainers speaks the Docker API, so point it at Podman's API socket
+ * unless DOCKER_HOST is already set. On macOS/Windows that socket lives on the
+ * host side of the Podman machine; on Linux it's the local service socket.
+ */
+function podmanSocket(execSync: typeof import('node:child_process').execSync): string {
+  const cmd =
+    process.platform === 'linux'
+      ? "podman info --format '{{.Host.RemoteSocket.Path}}'"
+      : "podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}'";
+  return execSync(cmd, { encoding: 'utf8', timeout: 5000 }).trim();
+}
+
+/** Cheap check: can we reach Podman (and its Docker-compatible API socket)? */
+export async function podmanAvailable(): Promise<boolean> {
+  if (podmanCache !== undefined) return podmanCache;
   try {
     const { execSync } = await import('node:child_process');
-    execSync('docker info', { stdio: 'ignore', timeout: 5000 });
-    dockerCache = true;
+    execSync('podman info', { stdio: 'ignore', timeout: 5000 });
+    if (!process.env.DOCKER_HOST) {
+      const { existsSync } = await import('node:fs');
+      const socket = podmanSocket(execSync).replace(/^unix:\/\//, '');
+      if (existsSync(socket)) process.env.DOCKER_HOST = `unix://${socket}`;
+      // Otherwise testcontainers falls back to /var/run/docker.sock (which
+      // podman-mac-helper / podman-docker link to Podman).
+      else if (!existsSync('/var/run/docker.sock')) throw new Error('No Podman API socket found');
+    }
+    podmanCache = true;
+    // Ryuk (testcontainers' reaper sidecar) can't attach to Podman's socket;
+    // each fixture stops its own container, so it isn't needed.
+    process.env.TESTCONTAINERS_RYUK_DISABLED ??= 'true';
   } catch {
-    dockerCache = false;
+    podmanCache = false;
   }
-  return dockerCache;
+  return podmanCache;
 }
 
 export async function startPg(): Promise<PgFixture> {
